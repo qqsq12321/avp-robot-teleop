@@ -1,0 +1,30 @@
+# Linux industrial PC: AVP -> Piper + native gripper / Inspire hand.
+# Run from the repository root. CAN setup is an OS task, not a Conda task.
+name: avp-robot-teleop
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.11
+  - pip
+  - setuptools
+  - wheel
+  # Keep numerical/robotics binaries on conda-forge, with a NumPy 1 ABI.
+  - numpy=1.26.4
+  - scipy>=1.11,<1.18
+  - pinocchio=2.7
+  - pyyaml>=6,<7
+  - osqp>=0.6.3,<2
+  - python-can>=4,<5
+  - pyserial=3.5
+  - pip:
+      # Repeat this constraint so AVP transitive dependencies cannot upgrade NumPy.
+      - numpy==1.26.4
+      - opencv-python>=4.8,<4.12
+      # Match the local OpenTeach implementation's SDK generation.
+      - piper-sdk==0.3.2
+      - avp-stream==2.51
+      # Full-pose IK (sdbrain objective and IPOPT).
+      - casadi>=3.6,<4
+      # Piper MuJoCo entry point (same controller as hardware).
+      - mujoco>=3.2,<4

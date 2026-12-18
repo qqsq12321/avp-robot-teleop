@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<!-- Kinematic aperture model, not a manufacturer collision model. SI units. -->
+<robot name="piper_gripper">
+  <link name="hand_base"/>
+  <link name="left_fingertip"/>
+  <link name="right_fingertip"/>
+  <joint name="left_finger_joint" type="prismatic">
+    <parent link="hand_base"/><child link="left_fingertip"/>
+    <origin xyz="0 0 0"/><axis xyz="0 1 0"/>
+    <limit lower="0" upper="0.035" effort="10" velocity="0.05"/>
+  </joint>
+  <joint name="right_finger_joint" type="prismatic">
+    <parent link="hand_base"/><child link="right_fingertip"/>
+    <origin xyz="0 0 0"/><axis xyz="0 -1 0"/>
+    <limit lower="0" upper="0.035" effort="10" velocity="0.05"/>
+    <mimic joint="left_finger_joint" multiplier="1" offset="0"/>
+  </joint>
+</robot>

@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "avp-robot-teleop"
+version = "0.1.0"
+description = "Vision Pro live and replay teleoperation for Piper robots"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+dependencies = ["numpy", "scipy", "pyyaml", "osqp", "casadi>=3.6,<4"]
+
+[project.scripts]
+avp-robot-teleop = "avp_robot_teleop.teleop.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["avp_robot_teleop*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+avp_robot_teleop = ["resources/**/*"]
+"avp_robot_teleop.optimizer" = ["UPSTREAM_DEX_RETARGETING_LICENSE"]
+"avp_robot_teleop.hardware" = ["OPENTEACH_LICENSE"]

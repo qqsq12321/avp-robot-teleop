@@ -1,0 +1,23 @@
+retarget_config:
+  optimizer:
+    type: ApertureOptimizer
+  robot:
+    type: piper_gripper
+    urdf_path: assets/piper_gripper/piper_gripper.urdf
+    origin_link: hand_base
+    num_fingers: 2
+    tip_links: [left_fingertip, right_fingertip]
+    link1_names: [left_fingertip, right_fingertip]
+    link3_names: [left_fingertip, right_fingertip]
+    link4_names: [left_fingertip, right_fingertip]
+  retarget:
+    human_closed_distance_m: 0.02
+    human_open_distance_m: 0.10
+    temporal_weight: 0.0
+    lp_alpha: 0.4
+output:
+  type: piper_gripper
+  transport: piper_bus
+  joint_name: left_finger_joint
+  opening_scale: 2.0
+  opening_offset_m: 0.0

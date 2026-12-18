@@ -1,0 +1,49 @@
+# Example calibration only. Verify axes, TCP, limits and SDK against hardware.
+arm_profile: ../arms/piper.yaml
+hand_profile: ../hands/gripper.yaml
+
+input:
+  type: visionpro
+  ip: 192.168.5.26
+  hand_side: right
+  timestamp_key: null  # set to the actual source packet timestamp field if available
+  validity_keys: {}   # e.g. {right: right_tracking_valid}, if exported by your streamer
+arm:
+  smoothing:
+    position_tau_s: 0.05
+    rotation_tau_s: 0.2
+  mapping:
+    axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+    position_scale: 1.0
+    rotation_scale: 1.0
+tool:
+  # Placeholder. Measure actual flange -> chosen grasp TCP in meters.
+  flange_to_tcp: [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0.15], [0, 0, 0, 1]]
+runtime:
+  control_hz: 60
+  tracking_timeout_s: 0.2
+  dry_run: true
+  calibration_verified: true
+
+simulation:
+  model_path: ../../assets/piper/scene.xml
+  timestep_s: 0.002
+
+# Built-in left/right choices for dual hardware. Verify and calibrate each side.
+real_sides:
+  left:
+    input:
+      hand_side: left
+    transports:
+      piper_bus:
+        can_name: can_left
+    runtime:
+      calibration_verified: true
+  right:
+    input:
+      hand_side: right
+    transports:
+      piper_bus:
+        can_name: can_right
+    runtime:
+      calibration_verified: true

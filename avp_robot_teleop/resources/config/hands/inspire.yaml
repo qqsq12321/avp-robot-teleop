@@ -1,0 +1,131 @@
+retarget_config:
+  optimizer:
+    type: HierarchicalApertureRecoveryOptimizer
+  robot:
+    type: inspire_hand
+  retarget:
+    morphology_profile:
+      name: inspire_hand
+      # 五指排列顺序；
+      finger_order: [thumb, index, middle, ring, pinky]
+      # 掌根和各手指 MCP 对应的机器人 link；
+      palm:
+        root_link: hand_base_link
+        mcp_links:
+          thumb: thumb_proximal
+          index: index_proximal
+          middle: middle_proximal
+          ring: ring_proximal
+          pinky: pinky_proximal
+      # 当前 V5 没有使用这里的数值重建目标，而是用 neutral FK 计算出的 `_segment_lengths`
+      # 因此修改 `segments_m` 暂时不会改变输出
+      segments_m:
+        thumb: [0.028, 0.022, 0.018]
+        index: [0.036, 0.025, 0.018]
+        middle: [0.040, 0.028, 0.020]
+        ring: [0.037, 0.026, 0.019]
+        pinky: [0.031, 0.022, 0.017]
+      # Inspire has no independent PIP link.  Pose semantics therefore tracks its
+      # two physically observable segments rather than inventing a virtual PIP.
+      pose_segments: [[mcp, dip], [dip, tip]]
+      #  MediaPipe 语义点与机器人物理 link 的对应；每个 landmark 的局部偏移和权重；
+      landmarks:
+        - {semantic: thumb_mcp, target: mcp, link: thumb_proximal, weight: 0.0}
+        - {semantic: thumb_dip, target: dip, link: thumb_intermediate, weight: 0.0}
+        - {semantic: thumb_tip, target: tip, link: thumb_tip, weight: 1.0}
+        - {semantic: index_mcp, target: mcp, link: index_proximal, weight: 0.0}
+        - {semantic: index_dip, target: dip, link: index_intermediate, weight: 0.0}
+        - {semantic: index_tip, target: tip, link: index_tip, weight: 1.0}
+        - {semantic: middle_mcp, target: mcp, link: middle_proximal, weight: 0.0}
+        - {semantic: middle_dip, target: dip, link: middle_intermediate, weight: 0.0}
+        - {semantic: middle_tip, target: tip, link: middle_tip, weight: 1.0}
+        - {semantic: ring_mcp, target: mcp, link: ring_proximal, weight: 0.0}
+        - {semantic: ring_dip, target: dip, link: ring_intermediate, weight: 0.0}
+        - {semantic: ring_tip, target: tip, link: ring_tip, weight: 1.0}
+        - {semantic: pinky_mcp, target: mcp, link: pinky_proximal, weight: 0.0}
+        - {semantic: pinky_dip, target: dip, link: pinky_intermediate, weight: 0.0}
+        - {semantic: pinky_tip, target: tip, link: pinky_tip, weight: 1.0}
+      # 主动/欠驱动类型；
+      actuation:
+        type: urdf_mimic
+      motion_limits:
+        active_joint_order: [index_proximal_joint, middle_proximal_joint, pinky_proximal_joint, ring_proximal_joint, thumb_proximal_yaw_joint, thumb_proximal_pitch_joint]
+        velocity_rad_s: [2.0, 2.0, 2.0, 2.0, 2.0, 2.0]
+        acceleration_rad_s2: [80.0, 80.0, 80.0, 80.0, 80.0, 80.0]
+      # Inspire 的语义初值映射；
+      initializer:
+        beta: 0.7
+        joint_features:
+          index_proximal_joint: {feature: index_flexion, scale: 0.50}
+          middle_proximal_joint: {feature: middle_flexion, scale: 0.50}
+          ring_proximal_joint: {feature: ring_flexion, scale: 0.50}
+          pinky_proximal_joint: {feature: pinky_flexion, scale: 0.75}
+          thumb_proximal_yaw_joint: {feature: thumb_opposition, scale: 1.0}
+          thumb_proximal_pitch_joint: {feature: thumb_flexion, scale: 0.80}
+      # 拇指具备哪些语义运动特征
+      thumb:
+        features: [opposition, abduction, flexion]
+    lp_alpha: 0.4
+    semantic:
+      functional_distance_scale_m: 0.01
+      functional_axis_scale: 1.0
+      pose_direction_scale: 1.0
+    constraints:
+      max_delta_rad: 0.08
+    flat_objective:
+      align_active_tip_aperture: true
+      aperture_alignment_beta: 0.9
+      contact_weight: 0
+      adaptive_a:
+        enabled: true
+        a_min: 0.25
+        a_max: 0.75
+        error_scale_m: 0.01
+        beta: 0.1
+      a: 0.5
+      position_scale_m: 0.01
+      direction_scale: 0.155
+      target_update: incremental
+    objective:
+      contact_weight: 1.0
+      direction_weight: 1.0
+      functional_regularization: 0.001
+      temporal_regularization: 0.001
+    functional_recovery:
+      enabled: true
+      detailed_logging: false
+      object:
+        type: sphere
+        frame: robot_root
+        center_mode: base_robot_active_pair_midpoint
+        thickness_mode: track_live_aperture
+        minimum_thickness_m: 0.001
+        maximum_thickness_m: 0.1
+      center_tolerance_m: 0.002
+      aperture_tolerance_m: 0.003
+      opposition_kappa: 0.9
+      axis_tolerance_deg: 15.0
+      failure_enter_frames: 3
+      failure_exit_frames: 3
+      lambda_recovery: 0.01
+      max_recovery_delta_rad: 0.04
+      tip_linear_budget_m: 0.005
+      pose_linear_budget_deg: 2.0
+      tip_degradation_tolerance_m: 0.005
+      pose_degradation_tolerance_deg: 2.0
+      # Level 1 is one QP; this iteration limit applies to Level 2 SQP.
+      maximum_sqp_iterations: 2
+      level2_aperture_allowance_m: 0.001
+      improvement_tolerance: 1.0e-6
+      backtracking_factor: 0.5
+      minimum_alpha: 0.03125
+  safety:
+    enabled: false
+  collision_safety:
+    enabled: false
+output:
+  type: inspire_serial
+  device: /dev/ttyUSB0
+  baudrate: 115200
+  hand_id: 1
+  timeout: 0.05

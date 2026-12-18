@@ -1,0 +1,77 @@
+# Example only: measure the Inspire installation/TCP before real use.
+arm_profile: ../arms/piper.yaml
+hand_profile: ../hands/inspire.yaml
+
+input:
+  type: visionpro
+  ip: 192.168.5.26
+  hand_side: right
+  timestamp_key: null
+  validity_keys: {}
+arm:
+  smoothing:
+    position_tau_s: 0.2
+    rotation_tau_s: 0.2
+  mapping:
+    axes:
+    - - 1
+      - 0
+      - 0
+    - - 0
+      - 1
+      - 0
+    - - 0
+      - 0
+      - 1
+    position_scale: 1.0
+    rotation_scale: 1.0
+tool:
+  flange_to_tcp:
+  - - 1
+    - 0
+    - 0
+    - 0
+  - - 0
+    - 1
+    - 0
+    - 0
+  - - 0
+    - 0
+    - 1
+    - 0.2
+  - - 0
+    - 0
+    - 0
+    - 1
+runtime:
+  control_hz: 30
+  tracking_timeout_s: 0.2
+  dry_run: true
+  calibration_verified: true
+
+# Built-in left/right choices for dual hardware. Verify and calibrate each side.
+real_sides:
+  left:
+    input:
+      hand_side: left
+    transports:
+      piper_bus:
+        can_name: can_left
+    runtime:
+      calibration_verified: true
+    hand:
+      output:
+        device: /dev/ttyUSB1  # example; check actual left-hand USB/RS485 port
+        hand_id: 1
+  right:
+    input:
+      hand_side: right
+    transports:
+      piper_bus:
+        can_name: can_right
+    runtime:
+      calibration_verified: true
+    hand:
+      output:
+        device: /dev/ttyUSB0  # example; check actual right-hand USB/RS485 port
+        hand_id: 1

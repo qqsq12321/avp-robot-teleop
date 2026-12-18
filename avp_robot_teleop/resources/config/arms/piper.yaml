@@ -1,0 +1,20 @@
+arm:
+  type: piper
+  ik: diffik
+  transport: piper_bus
+  startup:
+    home_on_start: true
+    safe_start_joints_deg: [8.727, 84.498, -70.229, 6.867, 59.919, 2.974]
+    timeout_s: 30.0
+    tolerance_deg: 0.5
+    feedback_wait_s: 5.0
+transports:
+  piper_bus:
+    type: piper_sdk
+    can_name: can_right
+    # Dry-run virtual joints only; does not move the real arm to this pose.
+    initial_joints_deg: [0, 60, -60, 0, 30, 0]
+    move_speed: 50
+    feedback_timeout_s: 0.2
+    gripper_max_m: 0.07
+    gripper_effort: 500
